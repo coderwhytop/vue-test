@@ -1,0 +1,29 @@
+<!--06-demo.html-->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>06-infinite-loop</title>
+</head>
+<body>
+
+<script type="module">
+    import {ref, effect} from "../dist/reactivity.esm.js";
+    // import {ref, effect} from "../../../node_modules/vue/dist/vue.esm-browser.prod.js"
+
+   const count = ref(0)
+
+
+    effect(() => {
+        console.count('count')
+        count.value++
+    })
+
+    setTimeout(() => {
+        count.value++
+    })
+
+</script>
+</body>
+</html>

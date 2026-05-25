@@ -5,6 +5,7 @@ import {endTrack, LinkNode, startTrack, Sub} from "./system";
 export class ReactiveEffect implements Sub {
     deps: LinkNode
     depsTail: LinkNode
+    tracking = false
 
     constructor(private fn: Function) {}
 

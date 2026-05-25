@@ -20,6 +20,7 @@ export interface Sub {
     scheduler: () => void
     depsTail: LinkNode
     deps: LinkNode
+    tracking: boolean
 }
 
 export interface Dep {
@@ -29,8 +30,10 @@ export interface Dep {
 
 export function startTrack(sub: Sub) {
     sub.depsTail = undefined
+    sub.tracking = true;
 }
 export function endTrack(sub: Sub) {
+    sub.tracking = false
     const depsTail = sub.depsTail
     if(depsTail) {
         if(depsTail.nextDep) {
@@ -101,7 +104,10 @@ export function propagate(dep: Dep) {
     let link = dep.subs
     const effects: Sub[] = []
     while (link) {
-        effects.push(link.sub)
+        const sub = link.sub
+        if(!sub.tracking) {
+            effects.push(sub)
+        }
         link = link.nextSub;
     }
     effects.forEach(effect => effect.scheduler())
