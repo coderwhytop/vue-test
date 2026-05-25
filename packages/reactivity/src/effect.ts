@@ -9,6 +9,7 @@ export class ReactiveEffect implements Sub {
     constructor(private fn: Function) {}
 
     run() {
+        this.depsTail = undefined
         const prev = activeSub;
         setActiveSub(this)
         this.fn()
