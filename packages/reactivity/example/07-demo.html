@@ -12,20 +12,21 @@
     import {ref, effect, reactive} from "../dist/reactivity.esm.js";
     // import {ref, effect} from "../../../node_modules/vue/dist/vue.esm-browser.prod.js"
 
-   const obj = reactive({
+   const obj = {
        count: 0
-   })
+   }
 
+   const state = reactive(obj);
 
-  const e = effect(() => {
+   const e = effect(() => {
         console.count('count')
-        console.log(obj.count, 'cc')
+        console.log(state.count, 'cc')
     })
 
     // console.dir(e)
 
     setTimeout(() => {
-        obj.count++
+        state.count = state.count
     })
 
 </script>

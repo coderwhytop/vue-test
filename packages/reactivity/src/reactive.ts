@@ -1,11 +1,14 @@
 // reactive.ts
 
-import {isObject} from "@vue/shared";
+import {hasChanged, isObject} from "@vue/shared";
 import {Dep, link, LinkNode, propagate} from "./system";
 import {getActiveSub} from "./effect";
 
 export function reactive(target: any) {
     if (!isObject(target)) return target
+    if(proxySet.has(target)) return target
+    const existProxy = proxyMap.get(target)
+    if(existProxy) return existProxy
     const proxy = new Proxy(target, {
         get(target: any, p: string | symbol, receiver: any): any {
             const newVal = Reflect.get(target, p)
@@ -13,13 +16,23 @@ export function reactive(target: any) {
             return newVal
         },
         set(target: any, p: string | symbol, newValue: any, receiver: any): boolean {
+            const oldVal = target[p]
+            if(!hasChanged(oldVal, newValue)) return true
             Reflect.set(target, p, newValue)
             trigger(target, p)
             return true;
         }
     })
+    proxyMap.set(target, proxy)
+    proxySet.add(proxy)
     return proxy
 }
+
+// 缓存目标对象和代理后的值，直接返回代理后的值
+const proxyMap = new WeakMap()
+
+// 直接缓存 已经是代理对象，返回代理对象
+const proxySet = new WeakSet()
 
 class DepImpl implements Dep {
     subsTail: LinkNode;
@@ -27,6 +40,7 @@ class DepImpl implements Dep {
 }
 
 const targetMap = new WeakMap()
+
 /**
  * target : { count : 0 }
  *
@@ -37,24 +51,24 @@ const targetMap = new WeakMap()
  * }
  * */
 function track(target: any, p: symbol | string) {
-    let map = targetMap.get(target)
-    if(!map) {
-        map = new Map()
-        targetMap.set(target, map)
+    let depsMap = targetMap.get(target)
+    if(!depsMap) {
+        depsMap = new Map()
+        targetMap.set(target, depsMap)
     }
-    let dep = map.get(p)
+    let dep = depsMap.get(p)
     if(!dep) {
         dep = new DepImpl() // 这里自动会有 value 属性 的 getter 和 setter
-        map.set(p, dep)
+        depsMap.set(p, dep)
     }
     const activeSub = getActiveSub()
     activeSub && link(dep, activeSub)
 }
 
 function trigger(target: any, p: symbol | string) {
-    const map = targetMap.get(target)
-    if(!map) return
-    const dep = map.get(p)
+    const depsMap = targetMap.get(target)
+    if(!depsMap) return
+    const dep = depsMap.get(p)
     if(!dep) return;
     propagate(dep)
 }
