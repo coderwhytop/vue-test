@@ -1,0 +1,33 @@
+<!--07-demo.html-->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>07-reactive</title>
+</head>
+<body>
+
+<script type="module">
+    import {ref, effect, reactive} from "../dist/reactivity.esm.js";
+    // import {ref, effect} from "../../../node_modules/vue/dist/vue.esm-browser.prod.js"
+
+   const obj = reactive({
+       count: 0
+   })
+
+
+  const e = effect(() => {
+        console.count('count')
+        console.log(obj.count, 'cc')
+    })
+
+    // console.dir(e)
+
+    setTimeout(() => {
+        obj.count++
+    })
+
+</script>
+</body>
+</html>

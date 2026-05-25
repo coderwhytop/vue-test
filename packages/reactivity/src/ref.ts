@@ -1,13 +1,14 @@
 // ref.ts
 
 import { getActiveSub} from "./effect";
-import {Dep, link, LinkNode, propagate} from "./system";
+import {Dep, link, LinkNode, propagate, ReactiveFlags} from "./system";
 
 export function ref(target: any) {
     return new RefImpl(target)
 }
 
 export class RefImpl implements Dep{
+    [ReactiveFlags.IS_REF] = true
     subs: LinkNode
     subsTail: LinkNode
 

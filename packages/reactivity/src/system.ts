@@ -16,6 +16,10 @@ export class LinkNode {
     }
 }
 
+export enum ReactiveFlags {
+    IS_REF="__v_Ref"
+}
+
 export interface Sub {
     scheduler: () => void
     depsTail: LinkNode
@@ -32,6 +36,7 @@ export function startTrack(sub: Sub) {
     sub.depsTail = undefined
     sub.tracking = true;
 }
+
 export function endTrack(sub: Sub) {
     sub.tracking = false
     const depsTail = sub.depsTail

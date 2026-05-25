@@ -4,6 +4,12 @@
     "module": "nodenext",
     "target": "esnext",
     "strict": false,
-//    "moduleDetection": "force",
+    "baseUrl": "./",
+    "paths": {
+      "@vue/*": [
+        "packages/*/src/index"
+      ]
+    }
+    //    "moduleDetection": "force",
   }
 }
