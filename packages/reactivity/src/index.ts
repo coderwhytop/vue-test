@@ -1,3 +1,2 @@
-import {isObject} from "../../shared/src/index.js";
-
-console.log(isObject({}))
+export * from './ref'
+export * from './effect'

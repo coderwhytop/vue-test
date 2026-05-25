@@ -4,8 +4,11 @@
 		"dev": "node scripts/dev.js reactivity --format esm"
 	},
 	"devDependencies": {
-		"prettier": "^3.8.3",
 		"esbuild": "^0.28.0",
+		"prettier": "^3.8.3",
 		"typescript": "^6.0.3"
+	},
+	"dependencies": {
+		"vue": "^3.5.34"
 	}
 }
