@@ -1,27 +1,32 @@
 // effect.ts
 
-let activeSub: ReactiveEffect
-export function setActiveSub(sub: ReactiveEffect) {
-    activeSub = sub
-}
+import {LinkNode, Sub} from "./system";
 
-export function getActiveSub() {
-    return activeSub;
-}
+export class ReactiveEffect implements Sub {
+    deps: LinkNode
+    depsTail: LinkNode
 
-export class ReactiveEffect {
-    constructor(public fn: Function) {}
+    constructor(private fn: Function) {}
 
     run() {
         const prev = activeSub;
         setActiveSub(this)
         this.fn()
-        activeSub = prev
+        setActiveSub(prev)
     }
 
     scheduler() {
         this.run()
     }
+}
+
+let activeSub: Sub
+export function setActiveSub(sub: Sub) {
+    activeSub = sub
+}
+
+export function getActiveSub() {
+    return activeSub;
 }
 
 export function effect(fn: Function, options: {scheduler?: Function}) {

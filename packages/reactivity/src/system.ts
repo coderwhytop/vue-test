@@ -1,20 +1,37 @@
 // system.ts
 
-import {RefImpl} from "./ref";
-import { ReactiveEffect} from "./effect";
-
 export class LinkNode {
-    sub: ReactiveEffect
+    sub: Sub
     prevSub: LinkNode
     nextSub: LinkNode
 
-    constructor(sub: LinkNode['sub']) {
+    // 反向溯源到 dep 的属性
+    dep: Dep
+    nextDep: LinkNode
+
+    constructor(sub: LinkNode['sub'], dep: LinkNode['dep']) {
         this.sub = sub
+        this.dep = dep
     }
 }
 
-export function link(dep: RefImpl, sub: ReactiveEffect) {
-    const newNode = new LinkNode(sub)
+export interface Sub {
+    scheduler: () => void
+    depsTail: LinkNode
+    deps: LinkNode
+}
+
+export interface Dep {
+    subsTail: LinkNode
+    subs: LinkNode
+}
+
+export function link(dep: Dep, sub: Sub) {
+    const depsTail = sub.depsTail
+    if(depsTail === undefined) {
+        console.log(sub.deps?.dep, dep)
+    }
+    const newNode = new LinkNode(sub, dep)
     if(dep.subsTail) {
         newNode.prevSub = dep.subsTail
         dep.subsTail.nextSub = newNode
@@ -22,11 +39,18 @@ export function link(dep: RefImpl, sub: ReactiveEffect) {
     } else {
         dep.subsTail = dep.subs = newNode
     }
+
+    if(sub.depsTail) {
+        sub.depsTail.nextDep = newNode
+        sub.depsTail = newNode
+    } else {
+        sub.deps = sub.depsTail = newNode
+    }
 }
 
-export function propagate(dep: RefImpl) {
+export function propagate(dep: Dep) {
     let link = dep.subs
-    const effects: ReactiveEffect[] = []
+    const effects: Sub[] = []
     while (link) {
         effects.push(link.sub)
         link = link.nextSub;

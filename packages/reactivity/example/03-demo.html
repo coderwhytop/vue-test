@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>03-link</title>
+</head>
+<body>
+<button id="btn">按钮</button>
+
+<script type="module">
+    // import {effect, ref} from '../../../node_modules/vue/dist/vue.esm-browser.prod.js'
+    import {effect, ref} from '../dist/reactivity.esm.js'
+
+    const count = ref(0)
+
+   const e = effect(() => {
+       count.value
+       console.count()
+    })
+
+    console.dir(e)
+    // 当两次触发之后，开始有重复的依赖执行
+    btn.onclick = () => {
+        count.value++
+    }
+</script>
+</body>
+</html>

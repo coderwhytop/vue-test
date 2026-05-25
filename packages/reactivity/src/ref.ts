@@ -1,13 +1,13 @@
 // ref.ts
 
-import {getActiveSub} from "./effect";
-import {link, LinkNode, propagate} from "./system";
+import { getActiveSub} from "./effect";
+import {Dep, link, LinkNode, propagate} from "./system";
 
 export function ref(target: any) {
     return new RefImpl(target)
 }
 
-export class RefImpl {
+export class RefImpl implements Dep{
     subs: LinkNode
     subsTail: LinkNode
 
@@ -24,7 +24,7 @@ export class RefImpl {
     }
 }
 
-function trackRef(dep: RefImpl) {
+function trackRef(dep: Dep) {
     const activeSub = getActiveSub()
     if(activeSub) {
         // 收集链表依赖
@@ -32,7 +32,7 @@ function trackRef(dep: RefImpl) {
     }
 }
 
-function triggerRef(dep: RefImpl) {
+function triggerRef(dep: Dep) {
     // 触发链表依赖更新
     propagate(dep)
 }
