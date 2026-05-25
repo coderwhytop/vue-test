@@ -1,20 +1,20 @@
-import {activeSub} from "./effect";
-import {LinkNode} from "./system";
+// ref.ts
+
+import {getActiveSub} from "./effect";
+import {link, LinkNode, propagate} from "./system";
 
 export function ref(target: any) {
     return new RefImpl(target)
 }
 
-class RefImpl {
+export class RefImpl {
     subs: LinkNode
     subsTail: LinkNode
 
     constructor(public _value) {}
 
     get value() {
-        if(activeSub) {
-            trackRef(this)
-        }
+        trackRef(this)
         return this._value;
     }
 
@@ -25,24 +25,14 @@ class RefImpl {
 }
 
 function trackRef(dep: RefImpl) {
-    const newNode = new LinkNode(activeSub)
-    // 收集链表依赖
-    if(dep.subsTail) {
-        newNode.prevSub = dep.subsTail
-        dep.subsTail.nextSub = newNode
-        dep.subsTail = newNode
-    } else {
-        dep.subsTail = dep.subs = newNode
+    const activeSub = getActiveSub()
+    if(activeSub) {
+        // 收集链表依赖
+        link(dep, activeSub)
     }
 }
 
 function triggerRef(dep: RefImpl) {
     // 触发链表依赖更新
-    let link = dep.subs
-    const effects = []
-    while (link) {
-        effects.push(link.sub)
-        link = link.nextSub;
-    }
-    effects.forEach(effect => effect())
+    propagate(dep)
 }

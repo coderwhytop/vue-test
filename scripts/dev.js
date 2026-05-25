@@ -1,3 +1,5 @@
+// dev.js
+
 import esbuild from 'esbuild'
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
