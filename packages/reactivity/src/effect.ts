@@ -1,6 +1,6 @@
 // effect.ts
 
-import {LinkNode, Sub} from "./system";
+import {endTrack, LinkNode, startTrack, Sub} from "./system";
 
 export class ReactiveEffect implements Sub {
     deps: LinkNode
@@ -9,11 +9,12 @@ export class ReactiveEffect implements Sub {
     constructor(private fn: Function) {}
 
     run() {
-        this.depsTail = undefined
+        startTrack(this)
         const prev = activeSub;
         setActiveSub(this)
         this.fn()
         setActiveSub(prev)
+        endTrack(this)
     }
 
     scheduler() {

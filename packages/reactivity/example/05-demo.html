@@ -1,0 +1,46 @@
+<!--04-demo.html-->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>05-link-clear</title>
+</head>
+<body>
+
+<button id="flagBtn">update flag</button>
+<button id="nameBtn">update name</button>
+<button id="ageBtn">update age</button>
+
+<script type="module">
+    import {ref, effect} from "../dist/reactivity.esm.js";
+    // import {ref, effect} from "../../../node_modules/vue/dist/vue.esm-browser.prod.js"
+
+    const flag = ref(true)
+    const name = ref('')
+    const age = ref(18)
+
+    let count = 0;
+
+    effect(() => {
+        console.count('count')
+        if(count > 0) return
+        count++;
+        if(flag.value) name.value
+        else flag.value
+    })
+
+    flagBtn.onclick = function () {
+        flag.value = !flag.value
+    }
+
+    nameBtn.onclick = function () {
+        name.value += 'nb '
+    }
+    ageBtn.onclick = function () {
+        age.value++
+    }
+
+</script>
+</body>
+</html>

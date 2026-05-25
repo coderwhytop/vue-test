@@ -9,9 +9,10 @@ export class LinkNode {
     dep: Dep
     nextDep: LinkNode
 
-    constructor(sub: LinkNode['sub'], dep: LinkNode['dep']) {
+    constructor(sub: LinkNode['sub'], dep: LinkNode['dep'], nextDep: LinkNode['nextDep']) {
         this.sub = sub
         this.dep = dep
+        this.nextDep = nextDep
     }
 }
 
@@ -26,21 +27,60 @@ export interface Dep {
     subs: LinkNode
 }
 
+export function startTrack(sub: Sub) {
+    sub.depsTail = undefined
+}
+export function endTrack(sub: Sub) {
+    const depsTail = sub.depsTail
+    if(depsTail) {
+        if(depsTail.nextDep) {
+            console.log('该清除了')
+            clearTracking(depsTail.nextDep)
+            depsTail.nextDep = undefined
+        }
+    } else if(sub.deps) {
+        console.log('应该从头全部清除')
+        clearTracking(sub.deps)
+        sub.deps = undefined
+    }
+}
+
+export function clearTracking(link: LinkNode) {
+    while (link) {
+        let {dep, nextDep, nextSub, prevSub} = link
+
+        if(nextSub) {
+            // 下一个节点有，移除指针
+            nextSub.prevSub = prevSub
+            link.nextSub = undefined
+        } else {
+            // 下一个节点没有，说明尾节点,直接清除 dep 的尾节点
+            dep.subsTail = undefined
+        }
+
+        if(prevSub) {
+            // 上一个节点有，移除指针
+            prevSub.nextSub = nextSub
+            link.prevSub = undefined
+        } else {
+            // 上一个节点没有，说明头节点,直接清除 dep 的头节点
+            dep.subs = undefined
+        }
+
+        // 遍历下一轮
+        link = nextDep;
+    }
+}
+
 export function link(dep: Dep, sub: Sub) {
     const currentDep = sub.depsTail
-    if(currentDep === undefined) {
-        if(sub.deps?.dep === dep) {
-            sub.depsTail = sub.deps
-            return
-        }
-    } else if(currentDep) {
-        // 复用尾节点
-        if(currentDep.nextDep?.dep === dep) {
-            sub.depsTail = currentDep.nextDep;
-            return;
-        }
+    const next = currentDep === undefined ? sub.deps : currentDep.nextDep
+    if(next?.dep === dep) {
+        sub.depsTail = next
+        return;
     }
-    const newNode = new LinkNode(sub, dep)
+
+    const newNode = new LinkNode(sub, dep, next)
     if(dep.subsTail) {
         newNode.prevSub = dep.subsTail
         dep.subsTail.nextSub = newNode
