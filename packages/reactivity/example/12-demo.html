@@ -9,23 +9,25 @@
 <body>
 
 <script type="module">
-    import {ref, reactive, watch} from "../dist/reactivity.esm.js";
-    // import {ref, reactive, watch} from "../../../node_modules/vue/dist/vue.esm-browser.prod.js"
+    // import {ref, reactive, watch} from "../dist/reactivity.esm.js";
+    import {ref, reactive, watch} from "../../../node_modules/vue/dist/vue.esm-browser.prod.js"
 
-    const count = ref(0)
-
-     watch(count, (newVal, oldVal)=> {
-        console.log(`newVal =>`, newVal)
-        console.log(`oldVal =>`, oldVal)
-    }, {once: true})
-
-    setTimeout(() => {
-        count.value++
+    const state = reactive({
+        objOne: {
+            objTwo: {
+                count: 0
+            }
+        }
     })
 
+     watch(state, (newVal, oldVal)=> {
+        console.log(`newVal =>`, newVal)
+        console.log(`oldVal =>`, oldVal)
+    }, { deep: true })
+
     setTimeout(() => {
-        count.value++
-    }, 1000)
+        state.objOne.objTwo = state.objOne
+    })
 
 </script>
 </body>
