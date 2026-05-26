@@ -35,6 +35,9 @@ export class ComputedImpl implements Dep, Sub {
     deps: LinkNode;
     tracking: boolean;
 
+    // computed 自身的属性
+    dirty: boolean = true // 代表脏不脏
+
     constructor(public fn: Function, private readonly setter: undefined | Function) {}
 
     update() {
@@ -46,7 +49,9 @@ export class ComputedImpl implements Dep, Sub {
         endTrack(this)
     }
     get value() {
+        if(!this.dirty) return this._value
         this.update()
+        this.dirty = false
         const activeSub = getActiveSub()
         if(activeSub) {
             link(this, activeSub)
