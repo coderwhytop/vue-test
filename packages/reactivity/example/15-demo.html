@@ -1,0 +1,25 @@
+<!--15-demo.html-->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>15-array-private</title>
+</head>
+<body>
+
+<script type="module">
+    import {reactive, ref, effect} from "../dist/reactivity.esm.js"
+    // import {reactive, ref,effect} from "../../../node_modules/vue/dist/vue.esm-browser.prod.js"
+
+    const state = reactive(['a', 'b', 'c', 'd'])
+    effect(() => {
+        console.log(state['length']) // 官方会输出，我们不行
+    })
+
+    setTimeout(() => {
+        state.push('e')
+    })
+</script>
+</body>
+</html>

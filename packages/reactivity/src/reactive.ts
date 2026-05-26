@@ -18,6 +18,7 @@ export function reactive(target: any) {
             if(isObject(newVal)) return reactive(newVal)
             return newVal
         },
+        // set 中要单独处理数组
         set(target: any, p: string | symbol, newValue: any, receiver: any): boolean {
             const oldVal = target[p]
             if(isRef(oldVal) && !isRef(newValue)) {
@@ -25,8 +26,17 @@ export function reactive(target: any) {
                 return true;
             }
             if(!hasChanged(oldVal, newValue)) return true
+            // set 之前拿到旧的 length
+            const targetIsArray = Array.isArray(target)
+            const oldLength = targetIsArray ? target.length : 0
             Reflect.set(target, p, newValue, receiver)
-            trigger(target, p)
+            // set 之后拿到新的 length
+            const newLength = targetIsArray ? target.length : 0
+            if (targetIsArray && newLength !== oldLength) {
+                trigger(target, 'length')
+            } else {
+                trigger(target, p)
+            }
             return true;
         }
     })
@@ -78,6 +88,19 @@ function track(target: any, p: symbol | string) {
 function trigger(target: any, p: symbol | string) {
     const depsMap = targetMap.get(target)
     if(!depsMap) return
+
+    // 数组的处理：
+    const targetIsArray = Array.isArray(target)
+
+    const ARRAY_LENGTH = 'length'
+    if(targetIsArray && p === ARRAY_LENGTH) {
+        const length = target.length
+        for(const [depKey, dep] of depsMap.entries()) {
+            if(depKey >= length || depKey === ARRAY_LENGTH) propagate(dep.subs)
+        }
+        return; // 数组的自行处理了
+    }
+
     const dep = depsMap.get(p)
     if(!dep) return;
     propagate(dep.subs)
