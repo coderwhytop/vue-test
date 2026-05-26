@@ -14,8 +14,8 @@ export function reactive(target: any) {
         get(target: any, p: string | symbol, receiver: any): any {
             const newVal = Reflect.get(target, p, receiver)
             if(isRef(newVal)) return newVal.value; // 让 ref 自身去收集
+            track(target, p) // 细节：每层对象自身需要 track
             if(isObject(newVal)) return reactive(newVal)
-            track(target, p)
             return newVal
         },
         set(target: any, p: string | symbol, newValue: any, receiver: any): boolean {
