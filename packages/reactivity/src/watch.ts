@@ -11,7 +11,7 @@ interface Options {
     immediate?: boolean
 }
 
-type Cb = (newVal: any, oldVal: any) => void
+type Cb = (newVal: any, oldVal: any, onCleanup: Function) => void
 
 export function watch(source: any, cb: Cb, options?: Options) {
     let {deep, once, immediate} = options || {}
@@ -38,10 +38,17 @@ export function watch(source: any, cb: Cb, options?: Options) {
         fn = () => deepVisitKey(temp(), depth)
     }
 
+    let cleanup: Function
+    const onCleanup = (cleanCb: Function) => {
+        // 这个逻辑外部怎么用无所谓，我们就是执行用户传递的 cb
+        if(cleanup) cleanup()
+        cleanup = cleanCb
+    }
+
     // 实现一个调度器，让 effect 除了首次收集依赖外，变更时执行它
     const scheduler = () => {
         const newVal = e.run()
-        cb(newVal, oldVal)
+        cb(newVal, oldVal, onCleanup)
         oldVal = newVal
         if(once) clean()
     }
