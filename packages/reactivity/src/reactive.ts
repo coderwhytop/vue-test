@@ -3,6 +3,7 @@
 import {hasChanged, isObject} from "@vue/shared";
 import {Dep, link, LinkNode, propagate} from "./system";
 import {getActiveSub} from "./effect";
+import {isRef} from "./ref";
 
 export function reactive(target: any) {
     if (!isObject(target)) return target
@@ -11,14 +12,20 @@ export function reactive(target: any) {
     if(existProxy) return existProxy
     const proxy = new Proxy(target, {
         get(target: any, p: string | symbol, receiver: any): any {
-            const newVal = Reflect.get(target, p)
+            const newVal = Reflect.get(target, p, receiver)
+            if(isRef(newVal)) return newVal.value; // 让 ref 自身去收集
+            if(isObject(newVal)) return reactive(newVal)
             track(target, p)
             return newVal
         },
         set(target: any, p: string | symbol, newValue: any, receiver: any): boolean {
             const oldVal = target[p]
+            if(isRef(oldVal) && !isRef(newValue)) {
+                oldVal.value = newValue // 触发 ref 的响应式，交给 ref 自身处理
+                return true;
+            }
             if(!hasChanged(oldVal, newValue)) return true
-            Reflect.set(target, p, newValue)
+            Reflect.set(target, p, newValue, receiver)
             trigger(target, p)
             return true;
         }
@@ -39,6 +46,9 @@ class DepImpl implements Dep {
     subs: LinkNode;
 }
 
+export function isReactive(target: any) {
+    return proxySet.has(target)
+}
 const targetMap = new WeakMap()
 
 /**

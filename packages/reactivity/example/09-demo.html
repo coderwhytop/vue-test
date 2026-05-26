@@ -1,0 +1,39 @@
+<!--09-demo.html-->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>09-reactive-this</title>
+</head>
+<body>
+
+<script type="module">
+    import {ref, effect, reactive} from "../dist/reactivity.esm.js";
+    // import {ref, effect, reactive} from "../../../node_modules/vue/dist/vue.esm-browser.prod.js"
+
+    const count = ref(0)
+
+    const obj = {
+        get count() {
+            return this.age
+        },
+        age: 0,
+    }
+
+    const state = reactive(obj);
+
+    const e = effect(() => {
+        console.count('count')
+        console.log( state.count, 'cc')
+    })
+
+    // console.dir(e)
+    //
+    setTimeout(() => {
+        state.age++
+    })
+
+</script>
+</body>
+</html>

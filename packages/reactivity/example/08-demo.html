@@ -1,0 +1,41 @@
+<!--08-demo.html-->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>08-reactive-deep</title>
+</head>
+<body>
+
+<script type="module">
+    import {ref, effect, reactive} from "../dist/reactivity.esm.js";
+    // import {ref, effect, reactive} from "../../../node_modules/vue/dist/vue.esm-browser.prod.js"
+
+    const count = ref(0)
+
+    const obj = {
+        objOne: {
+            objTwo: {
+                count: 0
+            }
+        }
+    }
+
+    const state = reactive(obj);
+
+    const e = effect(() => {
+        console.count('count')
+        console.log( state.objOne.objTwo.count, 'cc')
+    })
+
+    // console.dir(e)
+    //
+    setTimeout(() => {
+        state.objOne.objTwo.count = 1;
+        // state.objOne.objTwo.count = {a: 1}
+    })
+
+</script>
+</body>
+</html>

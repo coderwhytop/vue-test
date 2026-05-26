@@ -2,7 +2,8 @@
 
 import { getActiveSub} from "./effect";
 import {Dep, link, LinkNode, propagate, ReactiveFlags} from "./system";
-import {hasChanged} from "@vue/shared";
+import {hasChanged, isObject} from "@vue/shared";
+import {reactive} from "./reactive";
 
 export function ref(target: any) {
     return new RefImpl(target)
@@ -15,9 +16,7 @@ export class RefImpl implements Dep{
     _value: any
 
     constructor(val: any) {
-        if(hasChanged(val, this._value)) {
-            this._value = val
-        }
+        this._value = isObject(val) ? reactive(val) : val
     }
 
     get value() {
@@ -43,4 +42,8 @@ function trackRef(dep: Dep) {
 function triggerRef(dep: Dep) {
     // 触发链表依赖更新
     propagate(dep)
+}
+export function isRef(target: Dep) {
+    if(!isObject(target)) return false
+    if(target[ReactiveFlags.IS_REF]) return true
 }
