@@ -1,0 +1,33 @@
+<!--16-demo.html-->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>16-toRef</title>
+</head>
+<body>
+
+<script type="module">
+    // import {reactive, ref,effect, toRef} from "../dist/reactivity.esm.js"
+    import {reactive, ref,effect, toRef} from "../../../node_modules/vue/dist/vue.esm-browser.js"
+
+
+    const state = reactive({
+        name: '张三',
+        age: 18
+    })
+
+    const name = toRef(state, 'name')
+
+    effect(() => {
+        console.log(state.name) // 重新执行 effect
+    })
+
+    setTimeout(() => {
+        name.value = '黎明'
+        // console.log(name, 'name对象')
+    })
+</script>
+</body>
+</html>
