@@ -1,0 +1,32 @@
+<!--10-demo.html-->
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>11-computed-cache</title>
+</head>
+<body>
+
+<script type="module">
+    import {ref, reactive, computed, effect} from "../dist/reactivity.esm.js";
+    // import {ref, reactive, computed, effect} from "../../../node_modules/vue/dist/vue.esm-browser.prod.js"
+
+    const count = ref(0)
+    const c = computed(() => {
+        return count.value + 1
+    })
+
+    const e = effect(() => {
+        console.log(c.value, 'c.value')
+    })
+
+    console.dir(e)
+
+    setTimeout(() => {
+        count.value++
+    })
+
+</script>
+</body>
+</html>

@@ -41,7 +41,7 @@ function trackRef(dep: Dep) {
 
 function triggerRef(dep: Dep) {
     // 触发链表依赖更新
-    propagate(dep)
+    propagate(dep.subs)
 }
 export function isRef(target: Dep) {
     if(!isObject(target)) return false

@@ -7,7 +7,7 @@ export class ReactiveEffect implements Sub {
     depsTail: LinkNode
     tracking = false
 
-    constructor(private fn: Function) {}
+    constructor(private readonly fn: Function) {}
 
     run() {
         startTrack(this)

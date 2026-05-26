@@ -1,5 +1,7 @@
 // system.ts
 
+import {ComputedImpl} from "./computed";
+
 export class LinkNode {
     sub: Sub
     prevSub: LinkNode
@@ -105,11 +107,22 @@ export function link(dep: Dep, sub: Sub) {
     }
 }
 
-export function propagate(dep: Dep) {
-    let link = dep.subs
+function processComputedUpdate(computed: ComputedImpl) {
+    console.log(computed)
+    console.log('这是 computed')
+    propagate(computed.subs)
+}
+
+export function propagate(subs: LinkNode) {
+    let link = subs
     const effects: Sub[] = []
     while (link) {
         const sub = link.sub
+        if('update' in sub) {
+            const computed = sub as ComputedImpl
+            processComputedUpdate(computed)
+            break
+        }
         if(!sub.tracking) {
             effects.push(sub)
         }

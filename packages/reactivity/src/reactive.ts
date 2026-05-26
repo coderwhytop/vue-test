@@ -80,5 +80,5 @@ function trigger(target: any, p: symbol | string) {
     if(!depsMap) return
     const dep = depsMap.get(p)
     if(!dep) return;
-    propagate(dep)
+    propagate(dep.subs)
 }
