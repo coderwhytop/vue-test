@@ -1,6 +1,6 @@
 // computed.ts
 
-import {isObject} from "@vue/shared";
+import {hasChanged, isObject} from "@vue/shared";
 import {Dep, endTrack, link, LinkNode, propagate, startTrack, Sub} from "./system";
 import {getActiveSub, setActiveSub} from "./effect";
 
@@ -44,14 +44,19 @@ export class ComputedImpl implements Dep, Sub {
         startTrack(this)
         const prev = getActiveSub();
         setActiveSub(this)
-        this._value = this.fn()
-        setActiveSub(prev)
-        endTrack(this)
+        try{
+            const oldVal = this._value
+            this._value = this.fn()
+            return hasChanged(oldVal, this._value)
+        } finally {
+            setActiveSub(prev)
+            endTrack(this)
+            this.dirty = false
+        }
     }
     get value() {
         if(!this.dirty) return this._value
         this.update()
-        this.dirty = false
         const activeSub = getActiveSub()
         if(activeSub) {
             link(this, activeSub)
@@ -61,6 +66,7 @@ export class ComputedImpl implements Dep, Sub {
 
     set value(newVal) {
         if(this.setter) {
+            if(!hasChanged(newVal, this._value)) return;
             this._value = newVal
             propagate(this.subs)
         } else {

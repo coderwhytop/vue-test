@@ -44,12 +44,12 @@ export function endTrack(sub: Sub) {
     const depsTail = sub.depsTail
     if(depsTail) {
         if(depsTail.nextDep) {
-            console.log('该清除了')
+            // console.log('该清除了')
             clearTracking(depsTail.nextDep)
             depsTail.nextDep = undefined
         }
     } else if(sub.deps) {
-        console.log('应该从头全部清除')
+        // console.log('应该从头全部清除')
         clearTracking(sub.deps)
         sub.deps = undefined
     }
@@ -108,9 +108,10 @@ export function link(dep: Dep, sub: Sub) {
 }
 
 function processComputedUpdate(computed: ComputedImpl) {
-    console.log(computed)
-    console.log('这是 computed')
-    propagate(computed.subs)
+    const update = computed.update()
+    if(update) {
+        propagate(computed.subs)
+    }
 }
 
 export function propagate(subs: LinkNode) {
@@ -118,13 +119,13 @@ export function propagate(subs: LinkNode) {
     const effects: Sub[] = []
     while (link) {
         const sub = link.sub
-        if('update' in sub) {
-            const computed = sub as ComputedImpl
-            processComputedUpdate(computed)
-            break
-        }
         if(!sub.tracking) {
-            effects.push(sub)
+            if('update' in sub) {
+                const computed = sub as ComputedImpl
+                processComputedUpdate(computed)
+            } else {
+                effects.push(sub)
+            }
         }
         link = link.nextSub;
     }
