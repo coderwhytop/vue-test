@@ -33,10 +33,10 @@ export class ComputedImpl implements Dep, Sub {
     scheduler: () => void;
     depsTail: LinkNode;
     deps: LinkNode;
-    tracking: boolean;
+    tracking = false;
 
     // computed 自身的属性
-    dirty: boolean = true // 代表脏不脏
+    dirty = true // 代表脏不脏
 
     constructor(public fn: Function, private readonly setter: undefined | Function) {}
 
