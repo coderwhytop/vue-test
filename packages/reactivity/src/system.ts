@@ -114,9 +114,25 @@ function processComputedUpdate(computed: ComputedImpl) {
     }
 }
 
+// 同一轮更新里，同一个 effect 只调度一次（对齐 Vue queueJob 去重）
+const effectSet = new Set<Sub>()
+let isFlushPending = false
+
+function queueEffect(sub: Sub) {
+    effectSet.add(sub)
+    if (!isFlushPending) {
+        isFlushPending = true
+        queueMicrotask(() => {
+            isFlushPending = false
+            const subs = [...effectSet]
+            effectSet.clear()
+            subs.forEach(sub => sub.scheduler())
+        })
+    }
+}
+
 export function propagate(subs: LinkNode) {
     let link = subs
-    const effects: Sub[] = []
     while (link) {
         const sub = link.sub
         if(!sub.tracking) {
@@ -124,10 +140,9 @@ export function propagate(subs: LinkNode) {
                 const computed = sub as ComputedImpl
                 processComputedUpdate(computed)
             } else {
-                effects.push(sub)
+                queueEffect(sub)
             }
         }
         link = link.nextSub;
     }
-    effects.forEach(effect => effect.scheduler())
 }

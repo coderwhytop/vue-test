@@ -14,7 +14,7 @@
 
     const state = reactive(['a', 'b', 'c', 'd'])
     effect(() => {
-        console.log(state['length']) // 官方会输出，我们不行
+        console.log(state['length'], 'effect') // 官方会输出，我们不行
     })
 
     setTimeout(() => {

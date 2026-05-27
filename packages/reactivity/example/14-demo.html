@@ -15,7 +15,8 @@
     const arr = reactive(['a', 'b', 'c'])
 
     effect(() => {
-        console.log(arr[1], 'arr')
+        console.log(arr[1], 'effect')
+        console.log(arr['length'], 'effect')
     })
     setTimeout(() => {
         arr['length'] = 1
